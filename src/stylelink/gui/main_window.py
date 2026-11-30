@@ -8,6 +8,7 @@ from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QFileDialog, QLabel, QMainWindow, QMessageBox, QStackedWidget, QWidget
 
 from stylelink import __version__
+from stylelink.gui.pages.about_page import AboutPage
 from stylelink.gui.pages.explore_page import ExplorePage
 from stylelink.gui.pages.home_page import HomePage
 from stylelink.gui.pages.new_project_dialog import NewProjectDialog
@@ -23,6 +24,7 @@ class PageID(IntEnum):
     HOME = 0
     EXPLORE = 1
     SEARCH = 2
+    ABOUT = 3
 
 
 class MainWindow(QMainWindow):
@@ -48,6 +50,7 @@ class MainWindow(QMainWindow):
         self.home_page = HomePage(state=self.state)
         self.explore_page = ExplorePage(state=self.state, parent=self)
         self.search_page = SearchPage(state=self.state, parent=self)
+        self.about_page = AboutPage(state=self.state, parent=self)
 
         # Connect quick search button
         self.home_page.quick_search_requested.connect(lambda: self.navigate_to(PageID.SEARCH))
@@ -59,6 +62,7 @@ class MainWindow(QMainWindow):
             PageID.HOME: self.home_page,
             PageID.EXPLORE: self.explore_page,
             PageID.SEARCH: self.search_page,
+            PageID.ABOUT: self.about_page,
         }
 
         # Add all of the pages to the home stack
@@ -104,6 +108,10 @@ class MainWindow(QMainWindow):
 
         self.search_menu = self.menuBar().addAction("&Search")
         self.search_menu.triggered.connect(lambda: self.navigate_to(PageID.SEARCH))
+
+        # About page
+        self.about_menu = self.menuBar().addAction("&About")
+        self.about_menu.triggered.connect(lambda: self.navigate_to(PageID.ABOUT))
 
         # Read the signal from the active project being changed, and diplay Explore and Search if project  exists
         self.state.project_changed.connect(self.on_project_changed)
