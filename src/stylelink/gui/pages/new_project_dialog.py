@@ -192,7 +192,7 @@ class NewProjectDialog(QDialog):
 
                 yield row
 
-        if self.add_to_active:
+        if self.add_to_active and self.state.active_project:
             project = self.state.active_project
             project.database.docs_table.add(mapped_rows())
             self.state.project_changed.emit(project)
@@ -215,7 +215,7 @@ class ImportPreviewWidget(QWidget):
         self.preview = preview
         self.build_ui()
 
-        if self.preview is not None:
+        if preview is not None:
             self.set_preview(preview)
 
     def build_ui(self):

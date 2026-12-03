@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from stylelink.core.project import Project
 from stylelink.core.search import MODES_MAP, BaseResult, CentroidSearchResult, run_search
 from stylelink.embedding.calibrator import CALIBRATORS
 from stylelink.gui.state import AppState
@@ -139,8 +140,12 @@ class SearchPage(QWidget):
 
         layout.addWidget(self.steps_tab)
 
-    def _build_results_tab(self) -> None:
-        """Build results tab with an empty placeholder and the results widget."""
+    def _build_results_tab(self) -> QStackedWidget:
+        """Build results tab with an empty placeholder and the results widget.
+
+        Returns:
+            QStackedWidget containing "Please run..." message or the actual results.
+        """
         # If no search has been run, we just display some text advising the user to do a search. Otherwise, we display
         # the results.
         self.results_stack = QStackedWidget()
@@ -156,7 +161,7 @@ class SearchPage(QWidget):
         return self.results_stack
 
     @Slot(object)
-    def _on_project_changed(self, project: object) -> None:
+    def _on_project_changed(self, project: Project | None) -> None:
         """Attach the active project's database to the filter tables."""
         db = project.database if project is not None else None
         self.query_table.set_database(db)
@@ -175,11 +180,10 @@ class SearchPage(QWidget):
 
     @Slot()
     def _on_search_btn_clicked(self) -> None:
-        project = self.state.active_project
         query_ids = self.query_table.get_effective_ids()
         target_ids = self.target_table.get_effective_ids()
 
-        if not project or not project.is_synced:
+        if not self.state.active_project or not self.state.active_project.is_synced:
             QMessageBox.warning(
                 self,
                 "Cannot run search",

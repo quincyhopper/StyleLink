@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from abc import abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
@@ -25,7 +26,7 @@ class BaseResult:
 
     rank: int
     score: float
-    llr: float | None
+    llr: float
     author: str
 
     HEADERS: ClassVar[list[str]]
@@ -40,6 +41,7 @@ class BaseResult:
         """Translate a result to a dictionary."""
         pass
 
+    @abstractmethod
     def to_inspector_text(self) -> str:
         """Translate result into string format to be printed in inspector box."""
         pass
@@ -51,11 +53,11 @@ class DocumentSearchResult(BaseResult):
 
     rank: int
     score: float
-    llr: float | None  # If calibrated
+    llr: float
     id: int
     author: str
     text: str
-    metadata: dict
+    metadata: dict[str, Any]
 
     HEADERS = ["Rank", "ID", "Author", "Score", "LLR", "Verbal"]
 
@@ -90,7 +92,7 @@ class CentroidSearchResult(BaseResult):
 
     rank: int
     score: float
-    llr: float | None
+    llr: float
     id: int
     author: str
     doc_count: int
@@ -113,7 +115,7 @@ class CentroidSearchResult(BaseResult):
             "doc_count": self.doc_count,
         }
 
-    def to_inspector_text(self, sample_texts: list[str] = ()) -> str:
+    def to_inspector_text(self, sample_texts: Iterable[str] = ()) -> str:
         snippets = "...\n\n---\n\n".join("\n".join(t.splitlines()[:3])[:300] for t in sample_texts)
         return f"Author: {self.author} ({self.doc_count} documents)\n\n--- Sample Texts ---\n{snippets}"
 
@@ -258,7 +260,7 @@ def to_results(
 
             res_id = int(res_id)
             row = row_cache[res_id]
-            meta = json.loads(row["metadata"]) or "{}"
+            meta = json.loads(row["metadata"] or "{}")
 
             if exclude_self and query_table == "documents" and target_table == "centroids":
                 if row["author"] == query_authors[q_idx]:

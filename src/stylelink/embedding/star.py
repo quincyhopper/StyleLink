@@ -57,7 +57,9 @@ class STAR:
             # so we must disable this safetensors conversion
             os.environ.setdefault("DISABLE_SAFETENSORS_CONVERSION", "1")
             with tempfile.TemporaryDirectory() as tmp:
-                AutoTokenizer.from_pretrained("roberta-large", cache_dir=tmp).save_pretrained(MODEL_DIR)
+                tokenizer = AutoTokenizer.from_pretrained("roberta-large", cache_dir=tmp)
+                assert tokenizer is not None  # To keep ty happy
+                tokenizer.save_pretrained(MODEL_DIR)
                 AutoModel.from_pretrained("AIDA-UPM/star", cache_dir=tmp).save_pretrained(MODEL_DIR)
 
         self._tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR, local_files_only=True)
@@ -117,6 +119,10 @@ class STAR:
             # If user cancels during model download, the model will download but the actual embedding will be stopped
             raise InterruptedError("Embedding cancelled")
 
+        # Bind tokenizer and model to local variables to keep ty happy
+        tokenizer, model = self._tokenizer, self._model
+        assert tokenizer is not None and model is not None
+
         import torch
 
         all_embeddings: list[np.ndarray] = []
@@ -130,7 +136,7 @@ class STAR:
             batch_texts = list(texts[start_idx : start_idx + batch_size])
 
             # Tokenise into 512-token chunks
-            encodings = self._tokenizer(
+            encodings = tokenizer(
                 batch_texts,
                 padding=True,
                 truncation=True,
@@ -147,7 +153,7 @@ class STAR:
             for c_start in range(0, total_chunks, batch_size):
                 chunk_inputs = {k: v[c_start : c_start + batch_size].to(self.device) for k, v in encodings.items()}
                 with torch.no_grad():
-                    out = self._model(**chunk_inputs).pooler_output
+                    out = model(**chunk_inputs).pooler_output
                     chunk_outputs.append(out)
 
             # Concat into one large tensor

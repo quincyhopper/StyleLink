@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -89,15 +89,15 @@ class SqlTableModel(QAbstractTableModel):
         self.columns = [f for f in core_fields if f != "text"] + meta_keys
         self.endResetModel()
 
-    def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:
+    def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Return the number of rows."""
         return len(self.rows)
 
-    def columnCount(self, parent: QModelIndex = QModelIndex()) -> int:
+    def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Return the number of columns."""
         return len(self.columns)
 
-    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
+    def data(self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
         if not index.isValid() or role != Qt.ItemDataRole.DisplayRole:
             return None
         row = self.rows[index.row()]
@@ -293,7 +293,7 @@ class SqlFilterTable(QWidget):
         self._rule_rows.append(row)
         self.filter_container.addWidget(row)  # Add the row to the view of rules
 
-    def _remove_rule_row(self, row: QWidget):
+    def _remove_rule_row(self, row: FilterRuleRow):
         if row in self._rule_rows:
             self._rule_rows.remove(row)
             row.deleteLater()

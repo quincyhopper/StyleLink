@@ -33,7 +33,7 @@ class AppState(QObject):
             self._embedder = STAR()
         return self._embedder
 
-    def open_project(self, project_dir: Path) -> Project:
+    def open_project(self, project_dir: Path) -> None:
         """Open a new project."""
         # Close existing case if open
         if self.active_project:

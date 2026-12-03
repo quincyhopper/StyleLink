@@ -135,6 +135,7 @@ class Project:
         with self.database.conn as conn:
             for author, ids in author_docs.items():
                 cursor = conn.execute("INSERT INTO centroids (author, doc_count) VALUES (?, ?)", (author, len(ids)))
+                assert cursor.lastrowid is not None  # Guaranteed to be int, but keep ty happy
                 centroid_ids.append(cursor.lastrowid)
                 centroid_vecs.append(self.doc_index.centroid(ids))
 

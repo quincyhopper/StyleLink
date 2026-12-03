@@ -8,6 +8,7 @@ from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QFileDialog, QLabel, QMainWindow, QMessageBox, QStackedWidget, QWidget
 
 from stylelink import __version__
+from stylelink.core.project import Project
 from stylelink.gui.pages.about_page import AboutPage
 from stylelink.gui.pages.explore_page import ExplorePage
 from stylelink.gui.pages.home_page import HomePage
@@ -130,7 +131,7 @@ class MainWindow(QMainWindow):
             self.page_stack.setCurrentWidget(dst)
 
     @Slot(object)
-    def on_project_changed(self, project: object) -> None:
+    def on_project_changed(self, project: Project | None) -> None:
         """Make Explore and Search visible if there is an active project."""
         has_project = project is not None
         self.explore_menu.setVisible(has_project)

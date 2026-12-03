@@ -7,7 +7,7 @@ from typing import Any, TextIO
 import openpyxl
 
 
-def _read_xlsx(path: Path) -> tuple[tuple[list[str]], Iterator[dict[str, Any]]]:
+def _read_xlsx(path: Path) -> tuple[list[str], Iterator[dict[str, Any]]]:
     """Read an .xlsx file.
 
     Returns:

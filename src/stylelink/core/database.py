@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +104,7 @@ class DocumentsTable:
         else:
             self._conn: sqlite3.Connection = connection
 
-    def _iter_rows(self, records: Iterable[dict[str, Any]]) -> Iterable[str, str, str]:
+    def _iter_rows(self, records: Iterable[dict[str, Any]]) -> Iterator[tuple[str, str, str]]:
         """Yield rows lazily as a tuple of (author, text, metadata (json))."""
         for row in records:
             author = row["author"]
@@ -128,9 +128,6 @@ class DocumentsTable:
         """Return id and text for all documents."""
         # TODO: this may benefit from streaming?
         return self._conn.execute("SELECT id, text FROM documents").fetchall()
-
-    def get_ids_by_author(self, authors: Sequence[str]) -> list[int]:
-        """Return the unique IDs of the given author names."""
 
     def delete(self, ids: Sequence[int]) -> None:
         """Delete documents with the given IDs from the documents table."""
