@@ -1,6 +1,6 @@
 [Setup]
 AppName=StyleLink
-AppVersion=0.3.0
+AppVersion=0.4.0
 DefaultDirName={autopf}\StyleLink
 DefaultGroupName=StyleLink
 PrivilegesRequired=lowest
