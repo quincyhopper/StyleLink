@@ -44,6 +44,9 @@ class HomePage(QStackedWidget):
         super().__init__()
         self.state = state
 
+        # Increase font size of the following elements
+        self.setStyleSheet("QLabel, QGroupBox, QPushButton { font-size: 14pt; }")
+
         # The home page will contain 2 views:
         # - If there is NO active project: empty page
         # - If there is a project, some buttons
@@ -128,7 +131,7 @@ class HomePage(QStackedWidget):
 
         return page
 
-    def _make_guide(self) -> QLabel:
+    def _make_guide(self) -> QGroupBox:
         box = QGroupBox("Getting started")
         guide = QLabel(
             "A **Style Mark** is a numerical representation of a person's writing style. StyleLink allows you to easily create and compare these Style Marks to potentially identify anonymous authors.\n"

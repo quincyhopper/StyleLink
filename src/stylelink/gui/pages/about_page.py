@@ -12,6 +12,7 @@ class AboutPage(QWidget):
     def __init__(self, state: AppState, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.state = state
+        self.setStyleSheet("QLabel, QGroupBox, QPushButton { font-size: 14pt; }")
         self._build_ui()
 
     def _build_ui(self) -> None:
