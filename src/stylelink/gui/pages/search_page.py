@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 
 from PySide6.QtCore import Qt, Slot
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -33,6 +34,29 @@ from stylelink.gui.widgets.filter_table import SqlFilterTable
 # option (this will just default to exclude_self if query_table == target_table). This allows us to simplify the app
 # for the very first users without completely removing these features from the code.
 ADVANCED_SEARCH = False
+
+# Colours for colour-coding the results according to the strength of the evidence
+VERBAL_COLOURS = [
+    ("Extremely strong", QColor("#f4a6a6")),
+    ("Very strong", QColor("#f7be9c")),
+    ("Strong", QColor("#fad696")),
+    ("Moderate", QColor("#fceaa0")),
+    ("Weak", QColor("#e6f2a8")),
+    ("Very weak", QColor("#d4f0c0")),
+    ("Evidence is inconclusive", QColor("#c8ecd0")),
+]
+
+
+def _verbal_colour(verbal: str) -> QColor | None:
+    """Colour-code the verbal cell.
+
+    Returns:
+        The colour of the cell.
+    """
+    for prefix, colour in VERBAL_COLOURS:
+        if verbal.startswith(prefix):
+            return colour
+    return None
 
 
 class SearchPage(QWidget):
@@ -333,9 +357,16 @@ class SearchResultsWidget(QWidget):
         end = min(start + self.PAGE_SIZE, len(matches))
 
         self.matches_table.setRowCount(end)
+        verbal_col = matches[0].HEADERS.index("Verbal")
         for row_idx in range(start, end):
             for col_idx, val in enumerate(matches[row_idx].to_table_row()):
-                self.matches_table.setItem(row_idx, col_idx, QTableWidgetItem(val))
+                item = QTableWidgetItem(val)
+                if col_idx == verbal_col:
+                    colour = _verbal_colour(val)
+                    if colour is not None:
+                        item.setBackground(colour)
+                        item.setForeground(QColor("#111111"))
+                self.matches_table.setItem(row_idx, col_idx, item)
 
         self._shown_count = end
         remaining = len(matches) - end
