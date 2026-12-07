@@ -77,7 +77,7 @@ class SearchPage(QWidget):
         # This is where the user actually selects the search mdoe
         self.mode_combo = QComboBox()
         self.mode_combo.setMinimumWidth(260)
-        for mode in ("Document-to-Document", "Document-to-Author", "Author-to-Author"):
+        for mode in ("Author-to-Author", "Document-to-Document", "Document-to-Author"):
             self.mode_combo.addItem(mode)
 
         # Make any changes related to changing the search mode
