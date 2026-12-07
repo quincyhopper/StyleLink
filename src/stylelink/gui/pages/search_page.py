@@ -281,11 +281,18 @@ class SearchResultsWidget(QWidget):
         layout.addLayout(top_bar)
 
     def populate_results(self, query_labels: list[str], results: list[list[BaseResult]]) -> None:
-        """Fill the results widget with the results."""
-        self._results = results
+        """Fill the results widget with the results, sorted by top LLR descending."""
+        paired = sorted(
+            zip(query_labels, results),
+            key=lambda pair: pair[1][0].llr if pair[1] and pair[1][0].llr is not None else float("-inf"),
+            reverse=True,
+        )
+        sorted_labels = [label for label, _ in paired]
+        self._results = [matches for _, matches in paired]
+
         self.query_list.clear()
-        self.query_list.addItems(query_labels)
-        if query_labels:
+        self.query_list.addItems(sorted_labels)
+        if sorted_labels:
             self.query_list.setCurrentRow(0)
 
     @Slot(int)
