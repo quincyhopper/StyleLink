@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-07
+
+### Added
+- Colour-code results by strength of evidence.
+- Hover legend tooltip to see the strength-of-evidence scale.
+- 200-row "Show More" pagination on Search page.
+
+### Changed
+- Default search mode to Author-to-Author.
+- Sort query list by top LLR.
+
+### Removed
+- k selector on Search page in favour of returning all matches.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
