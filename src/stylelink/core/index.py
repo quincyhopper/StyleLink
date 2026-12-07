@@ -147,14 +147,14 @@ class VectorIndex:
     def search(
         self,
         queries: np.ndarray,
-        k: int = 5,
+        k: int | None = None,
         allowed_ids: Sequence[int] | np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Search for the k nearest neighbors for each query vector.
 
         Args:
             queries: NumPy array of shape (N, dimension) or (dimension,).
-            k: Number of nearest neighbors to retrieve per query.
+            k: Number of nearest neighbors to retrieve per query. If None, retrieve maximum NNs.
             allowed_ids: Optional sequence of document IDs to constrain the search.
                 If provided, only vectors with matching IDs will be evaluated.
 
@@ -189,18 +189,18 @@ class VectorIndex:
             selector = faiss.IDSelectorBatch(ids_arr)
             params = faiss.SearchParameters()
             params.sel = selector
-            k_clamped = min(k, self.ntotal)
-            distances, indices = self.index.search(queries, k_clamped, params=params)
+            k = min(k, self.ntotal) if k is not None else min(self.ntotal, ids_arr.size)
+            distances, indices = self.index.search(queries, k, params=params)
             return distances, indices
 
-        k_clamped = min(k, self.ntotal)
-        distances, indices = self.index.search(queries, k_clamped)
+        k = min(k, self.ntotal) if k is not None else self.ntotal
+        distances, indices = self.index.search(queries, k)
         return distances, indices
 
     def search_by_id(
         self,
         query_doc_id: Sequence[int] | int,
-        k: int = 5,
+        k: int | None = None,
         exclude_self: bool = True,
         allowed_ids: Sequence[int] | np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
@@ -211,7 +211,7 @@ class VectorIndex:
 
         Args:
             query_doc_id: Integer document ID (or Sequence of integers) to use as query.
-            k: Maximum number of nearest neighbors to retrieve per query.
+            k: Maximum number of nearest neighbors to retrieve per query. If None, retrieve maximum NNs.
             exclude_self: If True (default), excludes each query document ID from its results.
             allowed_ids: Optional sequence of document IDs to constrain the search.
 
@@ -231,8 +231,10 @@ class VectorIndex:
         elif query_ids.ndim != 1:
             raise ValueError(f"query_doc_id must be 1D, got {query_ids.ndim}")
 
-        if k < 0:
+        if k is not None and k < 0:
             raise ValueError(f"k must be non-negative, got {k}")
+
+        k = k if k is not None else self.ntotal
 
         n_queries = query_ids.size
 

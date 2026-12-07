@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
-    QSpinBox,
     QSplitter,
     QStackedWidget,
     QTableWidget,
@@ -83,16 +82,6 @@ class SearchPage(QWidget):
         # Make any changes related to changing the search mode
         self.mode_combo.currentTextChanged.connect(self._on_mode_changed)
         param_row.addWidget(self.mode_combo)
-
-        # K parameter selector
-        param_row.addSpacing(8)
-        k_label = QLabel("Number of matches to find: ")
-        k_label.setStyleSheet("font-weight: bold;")
-        param_row.addWidget(k_label)
-        self.k_spinbox = QSpinBox()
-        self.k_spinbox.setValue(3)
-        self.k_spinbox.setToolTip("How many related documents/authors do you want to find?")
-        param_row.addWidget(self.k_spinbox)
 
         self.exclude_checkbox = QCheckBox("Exclude query author")
         self.exclude_checkbox.setChecked(True)  # Prototype version: doc2doc starts ticked
@@ -213,7 +202,7 @@ class SearchPage(QWidget):
                 mode=self.mode_combo.currentText(),
                 query_ids=query_ids,
                 target_ids=target_ids,
-                k=self.k_spinbox.value(),
+                k=None,  # k-selection has been removed, but we keep as an argument to maintain future functionality
                 exclude_self=self.exclude_checkbox.isChecked(),
                 calibrator_name=self.calibrator_combo.currentText(),
             )

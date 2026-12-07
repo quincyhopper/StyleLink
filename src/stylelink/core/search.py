@@ -125,7 +125,7 @@ def run_search(
     mode: str,
     query_ids: list[int],
     target_ids: list[int],
-    k: int,
+    k: int | None,
     exclude_self: bool,
     calibrator_name: str = "General",
 ) -> tuple[list[list[BaseResult]], list[str]]:
@@ -136,7 +136,7 @@ def run_search(
         mode: Document-to-Document, Document-to-Author, or Author-to-Author.
         query_ids: IDs of all query documents/authors.
         target_ids: IDs of the docs/authors to search against.
-        k: number of matches to find.
+        k: number of matches to find. If None, find max matches.
         exclude_self: if True, query author is excluded from results.
         calibrator_name: General, Forum posts or Chat logs.
 
@@ -168,10 +168,9 @@ def run_search(
         # Extract queries from the document index
         query_vecs = project.doc_index.reconstruct(query_ids)
 
-        # because .search() does not handle exclude_self, we can just do it manually here
-        distances, result_ids = project.centroid_index.search(
-            queries=query_vecs, k=k + int(exclude_self), allowed_ids=target_ids
-        )
+        # because VectorIndex.search() does not handle exclude_self, we can just do it manually here
+        fetch_k = k + int(exclude_self) if k is not None else None
+        distances, result_ids = project.centroid_index.search(queries=query_vecs, k=fetch_k, allowed_ids=target_ids)
     # Author2Author search
     else:
         distances, result_ids = project.centroid_index.search_by_id(
@@ -198,7 +197,7 @@ def to_results(
     distances: np.ndarray,
     result_ids: np.ndarray,
     query_ids: list[int],
-    k: int,
+    k: int | None,
     exclude_self: bool,
     query_table: str,
     target_table: str,
@@ -211,7 +210,7 @@ def to_results(
         distances: distances from FAISS.
         result_ids: target IDs corresponding to the distances.
         query_ids: IDs of all query documents/authors.
-        k: number of matches to find.
+        k: number of matches to find. If None, find max matches.
         exclude_self: if True, query author is excluded from results.
         query_table: name of the query table.
         target_table: name of the target table.
@@ -292,7 +291,7 @@ def to_results(
                     )
                 )
 
-            if len(matches) == k:
+            if k is not None and len(matches) == k:
                 break
 
         final_results.append(matches)
