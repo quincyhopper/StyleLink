@@ -125,8 +125,10 @@ class SearchPage(QWidget):
         # This will hold the two tabs
         self.steps_tab = QTabWidget()
 
-        self.query_table = SqlFilterTable(table="documents", parent=self)
-        self.target_table = SqlFilterTable(table="documents", parent=self)
+        # Initialise the table based whatever is in the mode selector (auth2auth by default)
+        init_query_table, init_target_table = MODES_MAP[self.mode_combo.currentText()]
+        self.query_table = SqlFilterTable(table=init_query_table, parent=self)
+        self.target_table = SqlFilterTable(table=init_target_table, parent=self)
 
         self.steps_tab.addTab(self.query_table, "Search Items")
         self.steps_tab.addTab(self.target_table, "Comparison Items")
