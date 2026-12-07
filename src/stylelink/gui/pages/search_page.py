@@ -221,10 +221,13 @@ class SearchResultsWidget(QWidget):
     For each query text, the k results are shown in the central results box
     """
 
+    PAGE_SIZE = 200
+
     def __init__(self, state: AppState, parent: QWidget | None = None):
         super().__init__(parent)
         self.state = state
         self._results: list[list[BaseResult]] = []  # List for every query, k sublists
+        self._shown_count = 0
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -242,13 +245,22 @@ class SearchResultsWidget(QWidget):
         self.query_list.currentRowChanged.connect(self._on_query_selected)
         splitter.addWidget(_pane("Searched items", self.query_list))
 
-        # Middle top K matches table
+        # Middle matches table
         self.matches_table = QTableWidget()
         self.matches_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)  # Allow user to select rows
         self.matches_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)  # Immutable table
         self.matches_table.horizontalHeader().setStretchLastSection(True)
         self.matches_table.currentCellChanged.connect(self._on_match_selected)
-        splitter.addWidget(_pane("Closest matches", self.matches_table))
+
+        self.show_more_btn = QPushButton("Show More")
+        self.show_more_btn.setVisible(False)
+        self.show_more_btn.clicked.connect(self._append_next_page)
+
+        matches_box = QGroupBox("Closest matches")
+        matches_layout = QVBoxLayout(matches_box)
+        matches_layout.addWidget(self.matches_table)
+        matches_layout.addWidget(self.show_more_btn)
+        splitter.addWidget(matches_box)
 
         # Right match inspector
         self.inspector = QTextEdit()
@@ -278,10 +290,12 @@ class SearchResultsWidget(QWidget):
 
     @Slot(int)
     def _on_query_selected(self, query_idx: int) -> None:
-
         # Clear middle and right
         self.matches_table.clear()
+        self.matches_table.setRowCount(0)
         self.inspector.clear()
+        self._shown_count = 0
+        self.show_more_btn.setVisible(False)
         if query_idx < 0 or query_idx >= len(self._results):
             return
 
@@ -292,19 +306,35 @@ class SearchResultsWidget(QWidget):
         headers = matches[0].HEADERS
         self.matches_table.setColumnCount(len(headers))
         self.matches_table.setHorizontalHeaderLabels(headers)
-        self.matches_table.setRowCount(len(matches))
 
-        # Populate table
-        for row_idx, match in enumerate(matches):
-            for col_idx, val in enumerate(match.to_table_row()):
-                self.matches_table.setItem(row_idx, col_idx, QTableWidgetItem(val))
-
+        self._append_next_page()
         self.matches_table.selectRow(0)
 
         self.matches_table.resizeColumnsToContents()
         for col in range(self.matches_table.columnCount()):
             if self.matches_table.columnWidth(col) > 300:
                 self.matches_table.setColumnWidth(col, 300)
+
+    @Slot()
+    def _append_next_page(self) -> None:
+        query_idx = self.query_list.currentRow()
+        if not (0 <= query_idx < len(self._results)):
+            return
+
+        matches = self._results[query_idx]
+        start = self._shown_count
+        end = min(start + self.PAGE_SIZE, len(matches))
+
+        self.matches_table.setRowCount(end)
+        for row_idx in range(start, end):
+            for col_idx, val in enumerate(matches[row_idx].to_table_row()):
+                self.matches_table.setItem(row_idx, col_idx, QTableWidgetItem(val))
+
+        self._shown_count = end
+        remaining = len(matches) - end
+        self.show_more_btn.setVisible(remaining > 0)
+        if remaining > 0:
+            self.show_more_btn.setText(f"Show More ({end} / {len(matches)} shown)")
 
     @Slot(int)
     def _on_match_selected(self, row_idx: int, *_) -> None:
