@@ -46,6 +46,20 @@ VERBAL_COLOURS = [
     ("Evidence is inconclusive", QColor("#c8ecd0")),
 ]
 
+# Legend of colours displayed when you hover over the verbal cell
+VERBAL_LEGEND = (
+    "<b>Evidence Strength</b>"
+    "<table cellspacing='3'>"
+    + "".join(
+        f"<tr>"
+        f"<td style='background-color:{c.name()}; border:1px solid #888;' width='14'>&nbsp;</td>"
+        f"<td style='padding-left:4px;'>{label}</td>"
+        f"</tr>"
+        for label, c in VERBAL_COLOURS
+    )
+    + "</table>"
+)
+
 
 def _verbal_colour(verbal: str) -> QColor | None:
     """Colour-code the verbal cell.
@@ -362,6 +376,7 @@ class SearchResultsWidget(QWidget):
             for col_idx, val in enumerate(matches[row_idx].to_table_row()):
                 item = QTableWidgetItem(val)
                 if col_idx == verbal_col:
+                    item.setToolTip(VERBAL_LEGEND)
                     colour = _verbal_colour(val)
                     if colour is not None:
                         item.setBackground(colour)
